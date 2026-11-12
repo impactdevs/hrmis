@@ -95,6 +95,12 @@ class WorkFromHomeController extends Controller
     public function show($id)
     {
         $entry = WorkFromHome::with('employee', 'tasks')->findOrFail($id);
+
+        // Same rule as index(): HR sees everyone's, everyone else only their own.
+        if (!auth()->user()->hasRole('HR') && $entry->employee_id !== (auth()->user()->employee->employee_id ?? null)) {
+            abort(403);
+        }
+
         return view('workfromhome.show', compact('entry'));
     }
 

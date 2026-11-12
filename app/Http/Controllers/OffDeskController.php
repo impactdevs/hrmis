@@ -64,6 +64,12 @@ class OffDeskController extends Controller
     public function show($id)
     {
         $entry = OffDesk::with('employee')->findOrFail($id);
+
+        // Same rule as index(): HR sees everyone's, everyone else only their own.
+        if (!auth()->user()->hasRole('HR') && $entry->employee_id !== (auth()->user()->employee->employee_id ?? null)) {
+            abort(403);
+        }
+
         return view('offdesk.show', compact('entry'));
     }
 

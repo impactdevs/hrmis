@@ -44,8 +44,6 @@ Route::get('/', function () {
     return redirect('dashboard');
 });
 
-Route::get('/aggregations', [HomeController::class, 'getAppraisalStatusCounts'])->name('home');
-
 Route::get('/dashboard', [HomeController::class, 'index'])
     ->middleware(['auth', 'verified', 'check.employee.record'])
     ->name('dashboard');
@@ -300,8 +298,6 @@ Route::middleware(['auth', 'verified', 'check.employee.record', 'data.usage.agre
     Route::resource('workfromhome', WorkFromHomeController::class)->only(['index', 'show']);
     Route::resource('offdesk', OffDeskController::class)->only(['index', 'show']);
 });
-
-Route::get('/import', [EmployeeController::class, 'import_employees']);
 
 // Fallback for undefined routes
 Route::fallback(function () {
