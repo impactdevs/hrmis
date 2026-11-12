@@ -13,6 +13,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v2
 
+      # Pin PHP to match the server; ubuntu-latest's default PHP changes
+      # without notice (it moved to 8.5, which several locked packages reject).
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+
       - name: Install dependencies
         run: |
           composer install --no-dev --prefer-dist --optimize-autoloader
