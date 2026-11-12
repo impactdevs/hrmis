@@ -41,7 +41,7 @@ use App\Models\StaffRecruitment;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return redirect('dashboard');
+    return auth()->check() ? redirect('dashboard') : view('welcome');
 });
 
 Route::get('/dashboard', [HomeController::class, 'index'])
