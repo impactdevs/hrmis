@@ -28,7 +28,7 @@
                         <tr class="align-middle">
                             <td>{{ $index + 1 }}</td>
                             <td>{{ $event->event_title }}</td>
-                            <td>{{ $event->event_description }}</td>
+                            <td><div class="cell-clamp" title="{{ $event->event_description }}">{{ $event->event_description }}</div></td>
                             <td>{{ $event->event_location }}</td>
                             <td>{{ $event->event_start_date->format('d/m/Y') }}</td>
                             <td>{{ $event->event_end_date->format('d/m/Y') }}</td>

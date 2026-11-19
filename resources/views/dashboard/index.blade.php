@@ -1,282 +1,101 @@
 <x-app-layout>
     <section class="m-2 section dashboard">
+        {{-- ===== Dashboard layout refresh (2026-11) ===== --}}
+        <style>
+            .dashboard { --d-radius: 14px; --d-border: #e8edf5; --d-ink: #0f1f3d; --d-muted: #6b7a90; }
+            .dashboard .card { border: 1px solid var(--d-border); border-radius: var(--d-radius); box-shadow: 0 1px 2px rgba(16,38,77,.04), 0 6px 18px rgba(16,38,77,.05); margin-bottom: 1.25rem; }
+            .dashboard .card-title { color: var(--d-ink); font-weight: 600; }
+            .dash-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; background: linear-gradient(120deg, #0b5ed7 0%, #2f7bf5 60%, #4d94ff 100%); color: #fff; border-radius: var(--d-radius); padding: 1.1rem 1.4rem; margin-bottom: 1.25rem; box-shadow: 0 8px 24px rgba(13,94,215,.22); }
+            .dash-head h2 { font-size: 1.35rem; font-weight: 700; margin: 0; color: #fff; }
+            .dash-head p { margin: .2rem 0 0; opacity: .9; font-size: .9rem; }
+            .dash-head .dash-date { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25); border-radius: 999px; padding: .4rem .9rem; font-size: .85rem; font-weight: 500; white-space: nowrap; }
+            .kpi-grid { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem; }
+            .kpi-grid > .kpi { flex: 1 1 calc((100% - 4rem) / 5); min-width: 0; }
+            @media (max-width: 1399.98px) { .kpi-grid > .kpi { flex-basis: calc((100% - 3rem) / 4); } }
+            @media (max-width: 991.98px) { .kpi-grid > .kpi { flex-basis: calc((100% - 2rem) / 3); } }
+            .kpi { display: flex; align-items: center; gap: .9rem; height: 100%; min-height: 96px; background: #fff; border: 1px solid var(--d-border); border-radius: var(--d-radius); padding: 1rem 1.1rem; color: var(--d-ink); text-decoration: none; box-shadow: 0 1px 2px rgba(16,38,77,.04); transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; position: relative; overflow: hidden; }
+            .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--kpi-c); }
+            a.kpi:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(16,38,77,.10); border-color: var(--kpi-c); color: var(--d-ink); }
+            .kpi-icon { flex: 0 0 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; color: var(--kpi-c); background: var(--kpi-bg); }
+            .kpi-body { min-width: 0; }
+            .kpi-value { font-size: 1.6rem; font-weight: 700; line-height: 1.1; color: var(--d-ink); }
+            .kpi-label { font-size: .82rem; font-weight: 600; color: var(--d-ink); margin-top: .15rem; }
+            .kpi-sub { font-size: .74rem; color: var(--d-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .kpi.c-blue   { --kpi-c: #0d6efd; --kpi-bg: #e7f0ff; }
+            .kpi.c-green  { --kpi-c: #16a34a; --kpi-bg: #e6f7ec; }
+            .kpi.c-amber  { --kpi-c: #d97706; --kpi-bg: #fef3e2; }
+            .kpi.c-purple { --kpi-c: #7c3aed; --kpi-bg: #f1eafe; }
+            .kpi.c-teal   { --kpi-c: #0d9488; --kpi-bg: #e2f6f4; }
+            .kpi.c-cyan   { --kpi-c: #0891b2; --kpi-bg: #e0f4fa; }
+            .kpi.c-red    { --kpi-c: #dc2626; --kpi-bg: #fdeaea; }
+            .kpi.c-indigo { --kpi-c: #4f46e5; --kpi-bg: #ecebfd; }
+            .kpi.c-pink   { --kpi-c: #db2777; --kpi-bg: #fde8f2; }
+            .dashboard .news, .dashboard .dash-scroll { max-height: 440px; overflow-y: auto; padding-right: 4px; }
+            .dashboard .news::-webkit-scrollbar, .dashboard .dash-scroll::-webkit-scrollbar { width: 6px; }
+            .dashboard .news::-webkit-scrollbar-thumb, .dashboard .dash-scroll::-webkit-scrollbar-thumb { background: #cfd8e6; border-radius: 6px; }
+            @media (max-width: 575.98px) { .kpi-grid { gap: .65rem; } .kpi-grid > .kpi { flex-basis: calc((100% - .65rem) / 2); } .kpi { padding: .8rem; gap: .6rem; min-height: 84px; } .kpi-icon { flex-basis: 38px; height: 38px; font-size: 1.1rem; } .kpi-value { font-size: 1.3rem; } .dash-head h2 { font-size: 1.1rem; } }
+        </style>
         @if (auth()->user()->isAdminOrSecretary)
+            @php
+                $u = auth()->user();
+                $apf = fn($f) => route('uncst-appraisals.index', ['dashboard_filter' => $f]);
+                $dashKpis = [
+                    ['label' => 'Employees', 'sub' => 'Total staff', 'value' => $number_of_employees, 'icon' => 'bi-people', 'color' => 'blue', 'url' => route('employees.index')],
+                    ['label' => 'Attendees', 'sub' => 'Clocked in today', 'value' => $attendances, 'icon' => 'bi-person-check', 'color' => 'green', 'url' => route('attendances.index')],
+                    ['label' => 'On Leave', 'sub' => 'Employees currently on leave', 'value' => $available_leave, 'icon' => 'bi-calendar2-check', 'color' => 'cyan', 'url' => route('leaves.index')],
+                    ['label' => 'Birthdays', 'sub' => 'Today', 'value' => count($todayBirthdays), 'icon' => 'bi-gift', 'color' => 'pink', 'url' => null],
+                ];
+                if ($u->hasRole('Head of Division')) {
+                    $dashKpis[] = ['label' => 'Submitted Appraisals', 'sub' => 'Submitted to the H.o.D', 'value' => $submittedAppraisalsBystaff->count(), 'icon' => 'bi-hourglass-split', 'color' => 'amber', 'url' => $apf('submitted_to_HoD')];
+                    $dashKpis[] = ['label' => 'Sent to H.R', 'sub' => 'Appraisals submitted to the H.R', 'value' => $submittedAppraisalsByHoD->count(), 'icon' => 'bi-arrow-repeat', 'color' => 'purple', 'url' => null];
+                } elseif ($u->hasRole('HR')) {
+                    $dashKpis[] = ['label' => 'Submitted Appraisals', 'sub' => 'Received from HoDs', 'value' => $submittedAppraisalsByHoD->count(), 'icon' => 'bi-hourglass-split', 'color' => 'amber', 'url' => $apf('received_from_HoDs')];
+                    $dashKpis[] = ['label' => 'Sent to E.S', 'sub' => 'Submitted to the Executive Secretary', 'value' => $submittedAppraisalsByHR->count(), 'icon' => 'bi-arrow-repeat', 'color' => 'purple', 'url' => $apf('submitted_to_es')];
+                } elseif ($u->hasRole('Executive Secretary')) {
+                    $dashKpis[] = ['label' => 'Submitted Appraisals', 'sub' => 'Appraisals you have reviewed', 'value' => $submittedAppraisalsByHR->count(), 'icon' => 'bi-hourglass-split', 'color' => 'amber', 'url' => $apf('completed_appraisals')];
+                    $dashKpis[] = ['label' => 'From Supervisors', 'sub' => 'Appraisals reviewed by the HR', 'value' => $submittedAppraisalsByHR->count(), 'icon' => 'bi-arrow-repeat', 'color' => 'purple', 'url' => $apf('from_all_supervisors')];
+                }
+                $dashKpis[] = ['label' => 'Complete Appraisals', 'sub' => 'Approved by E.S', 'value' => $completeAppraisals->count(), 'icon' => 'bi-check-circle', 'color' => 'green', 'url' => $apf('completed_appraisals')];
+                if (!$u->hasRole('HR')) {
+                    $dashKpis[] = ['label' => 'Pending Appraisals', 'sub' => 'Your draft appraisals', 'value' => $pendingAppraisals, 'icon' => 'bi-pencil-square', 'color' => 'indigo', 'url' => $apf('pending_appraisals')];
+                }
+                $dashKpis[] = ['label' => 'Running Contracts', 'sub' => 'Active contracts', 'value' => $runningContracts, 'icon' => 'bi-file-earmark-check', 'color' => 'teal', 'url' => null];
+                $dashKpis[] = ['label' => 'Expired Contracts', 'sub' => 'Need renewal or closure', 'value' => $expiredContracts, 'icon' => 'bi-calendar-x', 'color' => 'red', 'url' => null];
+            @endphp
+            @php
+                $dashHour = now()->hour;
+                $dashGreeting = $dashHour < 12 ? 'Good morning' : ($dashHour < 17 ? 'Good afternoon' : 'Good evening');
+            @endphp
+            <div class="dash-head">
+                <div>
+                    <h2>{{ $dashGreeting }}, {{ auth()->user()->name }}</h2>
+                    <p>Here is what is happening at UNCST today.</p>
+                </div>
+                <span class="dash-date"><i class="bi bi-calendar3 me-1"></i>{{ now()->format('l, d F Y') }}</span>
+            </div>
+            <div class="kpi-grid">
+                @foreach ($dashKpis as $kpi)
+                    @if (!empty($kpi['url']))
+                        <a href="{{ $kpi['url'] }}" class="kpi c-{{ $kpi['color'] }}">
+                    @else
+                        <div class="kpi c-{{ $kpi['color'] }}">
+                    @endif
+                        <div class="kpi-icon"><i class="bi {{ $kpi['icon'] }}"></i></div>
+                        <div class="kpi-body">
+                            <div class="kpi-value">{{ $kpi['value'] }}</div>
+                            <div class="kpi-label">{{ $kpi['label'] }}</div>
+                            <div class="kpi-sub" title="{{ $kpi['sub'] }}">{{ $kpi['sub'] }}</div>
+                        </div>
+                    @if (!empty($kpi['url']))
+                        </a>
+                    @else
+                        </div>
+                    @endif
+                @endforeach
+            </div>
             <div class="row">
-                <!-- Left side columns -->
                 <div class="col-lg-8">
                     <div class="row">
-
-                        <!-- Employees Card -->
-                        <div class="col-xxl-3 col-md-6">
-                            <a href="{{ route('employees.index') }}">
-                                <div class="card info-card sales-card">
-
-                                    <div class="card-body">
-                                        <h5 class="card-title">Employees</h5>
-
-                                        <div class="d-flex align-items-center">
-                                            <div
-                                                class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                                                <i class="bi bi-person"></i>
-                                            </div>
-                                            <div class="ps-3">
-                                                <h6>{{ $number_of_employees }}</h6>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </a>
-                        </div><!-- End Employees Card -->
-                        <!-- Attendees Card -->
-                        <div class="col-xxl-3 col-md-6">
-                            <a href="{{ route('attendances.index') }}">
-                                <div class="card info-card revenue-card">
-
-                                    <div class="card-body">
-                                        <h5 class="card-title">Attendees <span>| Today</span></h5>
-
-                                        <div class="d-flex align-items-center">
-                                            <div
-                                                class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                                                <i class="bi bi-person-check"></i>
-                                            </div>
-                                            <div class="ps-3">
-                                                <h6>{{ $attendances }}</h6>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </a>
-                        </div><!-- End Attendees Card -->
-
-                        <!-- Pending Appraisals Card -->
-                        <div class="col-xxl-4 col-md-6">
-
-                                <div class="card info-card warning-card">
-                                    <div class="card-body">
-                                        <h5 class="card-title">Submitted Appraisals</h5>
-                                        <div class="d-flex align-items-center">
-                                            <div
-                                                class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                                                <i class="bi bi-hourglass-split"></i>
-                                            </div>
-                                            <div class="ps-3">
-
-                                                @if (auth()->user()->hasRole('Head of Division'))
-                                                <a href="{{ route('uncst-appraisals.index', ['dashboard_filter' => 'submitted_to_HoD']) }}">
-                                                    <h6>{{ $submittedAppraisalsBystaff->count() }}</h6>
-                                                    <span class="pt-2 text-muted small ps-1">
-                                                        Appraisals submitted to the
-                                                        H.o.D
-                                                    </span>
-                                                </a>
-                                                @elseif(auth()->user()->hasRole('HR'))
-                                                <a href="{{ route('uncst-appraisals.index', ['dashboard_filter' => 'received_from_HoDs']) }}">
-                                                    <h6>{{ $submittedAppraisalsByHoD->count() }}</h6>
-                                                    <span class="pt-2 text-muted small ps-1">
-                                                        Appraisals Received from HoDs
-                                                    </span>
-                                                </a>
-                                                @elseif(auth()->user()->hasRole('Executive Secretary'))
-                                                <a href="{{ route('uncst-appraisals.index', ['dashboard_filter' => 'completed_appraisals']) }}">
-                                                    <h6>{{ $submittedAppraisalsByHR->count() }}</h6>
-                                                    <span class="pt-2 text-muted small ps-1">
-                                                        Appraisals you have reviewed
-                                                    </span>
-                                                </a>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                        </div>
-
-
-                        <!-- Ongoing Appraisals Card -->
-                        <div class="col-xxl-4 col-md-6">
-
-                            <div class="card info-card appraisal-card">
-                                <div class="card-body">
-                                    @if (auth()->user()->hasRole('Head of Division'))
-                                        <h5 class="card-title">Appraisals Submitted To The H.R</h5>
-                                        <div class="d-flex align-items-center">
-                                            <div
-                                                class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                                                <i class="bi bi-arrow-repeat"></i>
-                                            </div>
-                                            <div class="ps-3">
-                                                <h6>{{ $submittedAppraisalsByHoD->count() }}</h6>
-                                                <span class="pt-2 text-muted small ps-1">Appraisals submitted to the H.R</span>
-                                            </div>
-                                        </div>
-                                    @elseif(auth()->user()->hasRole('HR'))
-                                        <a href="{{ route('uncst-appraisals.index', ['dashboard_filter'=>'submitted_to_es']) }}">
-                                            <h5 class="card-title">Appraisals Submitted To The Executive Secretary</h5>
-                                            <div class="d-flex align-items-center">
-                                                <div
-                                                    class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                                                    <i class="bi bi-arrow-repeat"></i>
-                                                </div>
-                                                <div class="ps-3">
-                                                    <h6>{{ $submittedAppraisalsByHR->count() }}</h6>
-                                                    <span class="pt-2 text-muted small ps-1">Appraisals submitted to the E.S</span>
-                                                </div>
-                                            </div>
-                                        </a>
-                                    @elseif(auth()->user()->hasRole('Executive Secretary'))
-                                    <a href="{{ route('uncst-appraisals.index', ['dashboard_filter'=>'from_all_supervisors']) }}">
-                                        <h5 class="card-title">Appraisals Submitted By Supervisors</h5>
-                                        <div class="d-flex align-items-center">
-                                            <div
-                                                class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                                                <i class="bi bi-arrow-repeat"></i>
-                                            </div>
-                                            <div class="ps-3">
-                                                <h6>{{ $submittedAppraisalsByHR->count() }}</h6>
-                                                <span class="pt-2 text-muted small ps-1">Appraisals Reviewed By The HR</span>
-                                            </div>
-                                        </div>
-                                    </a>
-                                    @endif
-                                </div>
-                            </div>
-
-                        </div>
-
-                        <!-- Complete Appraisals Card -->
-                        <div class="col-xxl-4 col-md-6">
-                            <a href="{{ route('uncst-appraisals.index', ['dashboard_filter'=>'completed_appraisals']) }}">
-                                <div class="card info-card success-card">
-                                    <div class="card-body">
-                                        <h5 class="card-title">Complete Appraisals</h5>
-                                        <div class="d-flex align-items-center">
-                                            <div
-                                                class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                                                <i class="bi bi-check-circle"></i>
-                                            </div>
-                                            <div class="ps-3">
-                                                <h6>{{ $completeAppraisals->count() }}</h6>
-                                                <span class="pt-2 text-muted small ps-1">Approved By E.S</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </a>
-                        </div>
-
-                        @if (!auth()->user()->hasRole('HR'))
-                            <div class="col-xxl-4 col-md-6">
-                                <a href="{{ route('uncst-appraisals.index', ['dashboard_filter'=>'pending_appraisals']) }}">
-                                    <div class="card info-card warning-card">
-                                        <div class="card-body">
-                                            <h5 class="card-title">Pending Appraisals</h5>
-                                            <div class="d-flex align-items-center">
-                                                <div
-                                                    class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                                                    <i class="bi bi-pencil-square"></i>
-                                                </div>
-                                                <div class="ps-3">
-                                                    <h6>{{ $pendingAppraisals }}</h6>
-                                                    <span class="pt-2 text-muted small ps-1">Your Draft
-                                                        Appraisals</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-                        @endif
-
-                        <!-- Complete Appraisals Card -->
-                        <div class="col-xxl-4 col-md-6">
-                            <div class="card info-card info-alt-card">
-                                <div class="card-body">
-                                    <h5 class="card-title">Running Contracts</h5>
-                                    <div class="d-flex align-items-center">
-                                        <div
-                                            class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                                            <i class="bi bi-file-earmark-check"></i>
-                                        </div>
-                                        <div class="ps-3">
-                                            <h6>{{ $runningContracts }}</h6>
-                                            <span class="pt-2 text-muted small ps-1">Running Contracts</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Complete Appraisals Card -->
-                        <div class="col-xxl-4 col-md-6">
-                            <div class="card info-card danger-card">
-                                <div class="card-body">
-                                    <h5 class="card-title">Expired Contracts</h5>
-                                    <div class="d-flex align-items-center">
-                                        <div
-                                            class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                                            <i class="bi bi-calendar-x"></i>
-                                        </div>
-                                        <div class="ps-3">
-                                            <h6>{{ $expiredContracts }}</h6>
-                                            <span class="pt-2 text-muted small ps-1">Expired Contracts</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-
-                        <!-- Leaves Card -->
-                        <div class="col-xxl-3 col-xl-12">
-                            <a href="{{ route('leaves.index') }}">
-                                <div class="card info-card customers-card">
-
-                                    <div class="card-body">
-                                        <h5 class="card-title">Employees on Leave <span>| Currently</span>
-                                        </h5>
-
-                                        <div class="d-flex align-items-center">
-                                            <div
-                                                class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                                                <i class="bi bi-calendar2-check"></i>
-                                            </div>
-                                            <div class="ps-3">
-                                                <h6>{{ $available_leave }}</h6>
-                                                <span class="pt-2 text-muted small ps-1">Employees currently on leave</span>
-                                            </div>
-                                        </div>
-
-                                    </div>
-                                </div>
-                            </a>
-
-                        </div><!-- End Leaves Card -->
-
-                        <!-- Birthdays Card -->
-                        <div class="col-xxl-3 col-xl-12">
-
-                            <div class="card info-card pink-card">
-
-                                <div class="card-body">
-                                    <h5 class="card-title">Birthdays</h5>
-
-                                    <div class="d-flex align-items-center">
-                                        <div
-                                            class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                                            <i class="bi bi-gift"></i>
-                                        </div>
-                                        <div class="ps-3">
-                                            <h6>{{ count($todayBirthdays) }}</h6>
-                                            <span class="pt-2 text-muted small ps-1">Today</span>
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-
-                        </div><!-- End Birthdays Card -->
 
                         <!-- Reports -->
                         <div class="col-12">
@@ -607,7 +426,7 @@
                                 <div class="row">
                                     <div class="col-12">
                                         @if ($notifications->isNotEmpty())
-                                            <ul class="list-group list-group-flush">
+                                            <ul class="list-group list-group-flush dash-scroll">
                                                 @foreach ($notifications as $notification)
                                                     @php
                                                         $url = '';
@@ -685,176 +504,54 @@
 
             </div>
         @elseif (auth()->user()->hasRole('Staff'))
+            @php
+                $emp = auth()->user()->employee;
+                $dashKpis = [
+                    ['label' => 'Annual Leave Days', 'sub' => 'Entitled this year', 'value' => $emp->entitled_leave_days, 'icon' => 'bi-calendar2-week', 'color' => 'blue', 'url' => null],
+                    ['label' => 'Leave Utilized', 'sub' => 'Days taken this year', 'value' => $emp->totalLeaveDays(), 'icon' => 'bi-calendar2-check', 'color' => 'cyan', 'url' => null],
+                    ['label' => 'Submitted Appraisals', 'sub' => 'Submitted to the H.o.D', 'value' => $submittedAppraisalsBystaff->count(), 'icon' => 'bi-hourglass-split', 'color' => 'amber', 'url' => route('uncst-appraisals.index', ['dashboard_filter' => 'my_appraisals'])],
+                    ['label' => 'Ongoing Appraisals', 'sub' => 'In approval', 'value' => $ongoingAppraisals->count(), 'icon' => 'bi-arrow-repeat', 'color' => 'purple', 'url' => route('uncst-appraisals.index')],
+                    ['label' => 'Complete Appraisals', 'sub' => 'Approved by E.S', 'value' => $submittedAppraisalsByHR->count(), 'icon' => 'bi-check-circle', 'color' => 'green', 'url' => route('uncst-appraisals.index')],
+                    ['label' => 'Pending Appraisals', 'sub' => 'Your draft appraisals', 'value' => $pendingAppraisals, 'icon' => 'bi-pencil-square', 'color' => 'indigo', 'url' => route('uncst-appraisals.index')],
+                    ['label' => 'Running Contracts', 'sub' => 'Active contracts', 'value' => $runningContracts, 'icon' => 'bi-file-earmark-check', 'color' => 'teal', 'url' => null],
+                    ['label' => 'Expired Contracts', 'sub' => 'Past end date', 'value' => $expiredContracts, 'icon' => 'bi-calendar-x', 'color' => 'red', 'url' => null],
+                ];
+            @endphp
+            @php
+                $dashHour = now()->hour;
+                $dashGreeting = $dashHour < 12 ? 'Good morning' : ($dashHour < 17 ? 'Good afternoon' : 'Good evening');
+            @endphp
+            <div class="dash-head">
+                <div>
+                    <h2>{{ $dashGreeting }}, {{ auth()->user()->name }}</h2>
+                    <p>Your leave, appraisals and contract at a glance.</p>
+                </div>
+                <span class="dash-date"><i class="bi bi-calendar3 me-1"></i>{{ now()->format('l, d F Y') }}</span>
+            </div>
+            <div class="kpi-grid">
+                @foreach ($dashKpis as $kpi)
+                    @if (!empty($kpi['url']))
+                        <a href="{{ $kpi['url'] }}" class="kpi c-{{ $kpi['color'] }}">
+                    @else
+                        <div class="kpi c-{{ $kpi['color'] }}">
+                    @endif
+                        <div class="kpi-icon"><i class="bi {{ $kpi['icon'] }}"></i></div>
+                        <div class="kpi-body">
+                            <div class="kpi-value">{{ $kpi['value'] }}</div>
+                            <div class="kpi-label">{{ $kpi['label'] }}</div>
+                            <div class="kpi-sub" title="{{ $kpi['sub'] }}">{{ $kpi['sub'] }}</div>
+                        </div>
+                    @if (!empty($kpi['url']))
+                        </a>
+                    @else
+                        </div>
+                    @endif
+                @endforeach
+            </div>
             <div class="row">
-
-                <!-- Left side columns -->
                 <div class="col-lg-8">
                     <div class="row">
 
-                        <!-- Sales Card -->
-                        <div class="col-xxl-4 col-md-6">
-                            <div class="card info-card sales-card">
-
-                                <div class="card-body">
-                                    <h5 class="card-title">Annual Leave Days</h5>
-
-                                    <div class="d-flex align-items-center">
-                                        <div
-                                            class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                                            <i class="bi bi-calendar2-week"></i>
-                                        </div>
-                                        <div class="ps-3">
-                                            <h6>{{ auth()->user()->employee->entitled_leave_days }}</h6>
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div><!-- End Sales Card -->
-
-                        <!-- Revenue Card -->
-                        <div class="col-xxl-4 col-md-6">
-                            <div class="card info-card revenue-card">
-
-                                <div class="card-body">
-                                    <h5 class="card-title">Leave Utilized <span>| This Year</span></h5>
-
-                                    <div class="d-flex align-items-center">
-                                        <div
-                                            class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                                            <i class="bi bi-calendar2-check"></i>
-                                        </div>
-                                        <div class="ps-3">
-                                            <h6>{{ auth()->user()->employee->totalLeaveDays() }}</h6>
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div><!-- End Revenue Card -->
-
-                        <!-- Pending Appraisals Card -->
-                        <div class="col-xxl-4 col-md-6">
-                            <a href="{{ route('uncst-appraisals.index', ['dashboard_filter' => 'my_appraisals']) }}">
-                                <div class="card info-card warning-card">
-                                    <div class="card-body">
-                                        <h5 class="card-title">Submitted Appraisals</h5>
-                                        <div class="d-flex align-items-center">
-                                            <div
-                                                class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                                                <i class="bi bi-hourglass-split"></i>
-                                            </div>
-                                            <div class="ps-3">
-                                                <h6>{{ $submittedAppraisalsBystaff->count() }}</h6>
-                                                <span class="pt-2 text-muted small ps-1">Appraisals submitted to the
-                                                    H.o.D</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </a>
-                        </div>
-
-                        <!-- Ongoing Appraisals Card -->
-                        <div class="col-xxl-4 col-md-6">
-                            <a href="{{ route('uncst-appraisals.index') }}">
-                                <div class="card info-card appraisal-card">
-                                    <div class="card-body">
-                                        <h5 class="card-title">On Going Appraisals</h5>
-                                        <div class="d-flex align-items-center">
-                                            <div
-                                                class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                                                <i class="bi bi-arrow-repeat"></i>
-                                            </div>
-                                            <div class="ps-3">
-                                                <h6>{{ $ongoingAppraisals->count() }}</h6>
-                                                <span class="pt-2 text-muted small ps-1">Appraisals in Approval</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </a>
-                        </div>
-
-                        <!-- Complete Appraisals Card -->
-                        <div class="col-xxl-4 col-md-6">
-                            <a href="{{ route('uncst-appraisals.index') }}">
-                                <div class="card info-card success-card">
-                                    <div class="card-body">
-                                        <h5 class="card-title">Complete Appraisals</h5>
-                                        <div class="d-flex align-items-center">
-                                            <div
-                                                class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                                                <i class="bi bi-check-circle"></i>
-                                            </div>
-                                            <div class="ps-3">
-                                                <h6>{{ $submittedAppraisalsByHR->count() }}</h6>
-                                                <span class="pt-2 text-muted small ps-1">Approved By E.S</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </a>
-                        </div>
-
-                        <div class="col-xxl-4 col-md-6">
-                            <a href="{{ route('uncst-appraisals.index') }}">
-                                <div class="card info-card warning-card">
-                                    <div class="card-body">
-                                        <h5 class="card-title">Pending Appraisals</h5>
-                                        <div class="d-flex align-items-center">
-                                            <div
-                                                class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                                                <i class="bi bi-pencil-square"></i>
-                                            </div>
-                                            <div class="ps-3">
-                                                <h6>{{ $pendingAppraisals }}</h6>
-                                                <span class="pt-2 text-muted small ps-1">Your Draft Appraisals</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </a>
-                        </div>
-
-                        <!-- Complete Appraisals Card -->
-                        <div class="col-xxl-4 col-md-6">
-                            <div class="card info-card info-alt-card">
-                                <div class="card-body">
-                                    <h5 class="card-title">Running Contracts</h5>
-                                    <div class="d-flex align-items-center">
-                                        <div
-                                            class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                                            <i class="bi bi-file-earmark-check"></i>
-                                        </div>
-                                        <div class="ps-3">
-                                            <h6>{{ $runningContracts }}</h6>
-                                            <span class="pt-2 text-muted small ps-1">Running Contracts</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Complete Appraisals Card -->
-                        <div class="col-xxl-4 col-md-6">
-                            <div class="card info-card danger-card">
-                                <div class="card-body">
-                                    <h5 class="card-title">Expired Contracts</h5>
-                                    <div class="d-flex align-items-center">
-                                        <div
-                                            class="card-icon rounded-circle d-flex align-items-center justify-content-center">
-                                            <i class="bi bi-calendar-x"></i>
-                                        </div>
-                                        <div class="ps-3">
-                                            <h6>{{ $expiredContracts }}</h6>
-                                            <span class="pt-2 text-muted small ps-1">Expired Contracts</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- End Customers Card -->
                         @if (count($leaveApprovalData) > 0)
                             <!-- Leave Requests Timeline -->
                             <div class="col-xxl-12 col-md-12">
@@ -1799,7 +1496,7 @@
                                 <div class="row">
                                     <div class="col-12">
                                         @if ($notifications->isNotEmpty())
-                                            <ul class="list-group list-group-flush">
+                                            <ul class="list-group list-group-flush dash-scroll">
                                                 @foreach ($notifications as $notification)
                                                     @php
                                                         $url = '';

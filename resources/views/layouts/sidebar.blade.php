@@ -1,3 +1,20 @@
+{{-- ===== Compact sidebar (2026-11) ===== --}}
+<style>
+    @media (min-width: 768px) {
+        .sidebar { width: 230px !important; min-width: 230px !important; max-width: 230px !important; flex: 0 0 230px !important; padding: 0 !important; }
+        #main { max-width: calc(100vw - 230px) !important; flex: 1 1 auto; min-width: 0; }
+    }
+    .sidebar > .border-bottom { height: auto !important; padding: 14px 0 12px; }
+    .sidebar > .border-bottom img { max-height: 78px; width: auto !important; }
+    .sidebar h6 { font-size: .7rem; letter-spacing: .08em; margin: .6rem 0 .35rem !important; opacity: .8; }
+    .sidebar .nav { padding: 0 10px 16px; gap: 2px; }
+    .sidebar .nav-link { font-size: .875rem !important; font-weight: 500 !important; padding: .5rem .75rem; border-radius: 8px; gap: .6rem !important; line-height: 1.25; transition: background .15s ease; }
+    .sidebar .nav-link i { font-size: 1rem; width: 18px; text-align: center; flex-shrink: 0; }
+    .sidebar .nav-link:hover { background: rgba(255,255,255,.14); }
+    .sidebar .nav-link.bg-secondary { background: rgba(255,255,255,.22) !important; font-weight: 600 !important; box-shadow: inset 3px 0 0 #fff; }
+    .sidebar::-webkit-scrollbar { width: 6px; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.35); border-radius: 6px; }
+</style>
 <div class="sidebar bg-primary no-print border-start border-start-5 shadow rounded-start-5 border-dashed mobile-menu col-12 col-md-3 col-lg-2 col-xl-2"
     style="position: sticky; top: 0; height: 100vh; overflow-y: auto;">
     <div class="border-bottom border-bottom-5 h-25 d-flex align-items-center justify-content-center">

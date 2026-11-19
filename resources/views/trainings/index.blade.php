@@ -35,7 +35,7 @@
                         <tr class="align-middle">
                             <td>{{ $index + 1 }}</td>
                             <td>{{ $training->training_title }}</td>
-                            <td>{{ $training->training_description }}</td>
+                            <td><div class="cell-clamp" title="{{ $training->training_description }}">{{ $training->training_description }}</div></td>
                             <td>{{ $training->training_location }}</td>
                             <td>{{ $training->training_start_date->format('d/m/Y') }}</td>
                             <td>{{ $training->training_end_date->format('d/m/Y') }}</td>

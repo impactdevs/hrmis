@@ -49,6 +49,7 @@
     </script>
     <!-- Custom styles for this template -->
     @vite(['resources/css/app.css', 'resources/css/fullcalendarcss.css', 'resources/js/app.js', 'resources/js/custom-js.js'])
+    <link rel="stylesheet" href="{{ asset('assets/css/hrm-refresh.css') }}?v=2">
 </head>
 
 <body>

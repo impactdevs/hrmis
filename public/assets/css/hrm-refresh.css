@@ -1,0 +1,108 @@
+/* ==========================================================
+   UNCST HRM – site-wide layout refresh (2026-11)
+   Loaded after Bootstrap, custom-css and the Vite/Tailwind build.
+   ========================================================== */
+:root {
+  --h-bg: #f4f7fb;
+  --h-card: #ffffff;
+  --h-border: #e6ebf3;
+  --h-line: #eef2f7;
+  --h-ink: #14213d;
+  --h-muted: #64748b;
+  --h-primary: #0d6efd;
+  --h-radius: 12px;
+  --h-shadow: 0 1px 2px rgba(16, 38, 77, .04), 0 6px 18px rgba(16, 38, 77, .05);
+}
+
+body { background: var(--h-bg); color: var(--h-ink); }
+#main { background: var(--h-bg); min-height: 100vh; }
+
+/* ---------- Top header bar ---------- */
+#header { background: #fff !important; box-shadow: 0 1px 0 var(--h-border), 0 4px 14px rgba(16, 38, 77, .04) !important; min-height: 60px; }
+
+/* ---------- Page container: every page root gets breathing room ---------- */
+#main > :not(#header):not(script):not(style):not(.modal):not(.toast-container):not(.position-fixed) {
+  margin: 18px 22px 22px !important;
+}
+/* ...and (except the dashboard, which has its own cards) sits on a white panel */
+#main > :not(#header):not(.dashboard):not(.card):not(script):not(style):not(.modal):not(.toast-container):not(.position-fixed) {
+  background: var(--h-card);
+  border: 1px solid var(--h-border);
+  border-radius: var(--h-radius);
+  box-shadow: var(--h-shadow);
+  padding: 20px 22px !important;
+  max-width: none;
+}
+#main > .container { width: auto; }
+
+/* Page headings inside the panel */
+#main h1.h2, #main > div > h5:first-child, #main > div > div > h5:first-child { color: var(--h-ink); font-weight: 600; }
+
+/* ---------- Cards ---------- */
+#main .card { border: 1px solid var(--h-border); border-radius: var(--h-radius); box-shadow: var(--h-shadow); }
+#main .card > .card-header:first-child { border-radius: var(--h-radius) var(--h-radius) 0 0; }
+#main .card .card-header { padding: .85rem 1.1rem; }
+
+/* ---------- Tables ---------- */
+#main table { font-size: .875rem; }
+#main .table-responsive, #main .dataTables_wrapper, #main .dt-container, #main .bootstrap-table .fixed-table-container {
+  border-radius: 10px;
+}
+#main table thead th,
+#main table thead td {
+  background: #f1f5fb !important;
+  color: #334155 !important;
+  font-weight: 600 !important;
+  font-size: .74rem !important;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  border-bottom: 1px solid var(--h-border) !important;
+  padding: .7rem .75rem !important;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+#main table tbody td {
+  padding: .6rem .75rem !important;
+  vertical-align: middle;
+  border-color: var(--h-line) !important;
+  color: var(--h-ink);
+}
+#main table tbody tr:hover > td { background-color: #f8fbff; }
+#main table .badge { font-weight: 600; }
+
+/* ---------- Forms & filter bars ---------- */
+#main .form-control,
+#main .form-select,
+#main input[type="text"], #main input[type="search"], #main input[type="date"], #main input[type="email"], #main input[type="number"],
+#main select {
+  border-radius: 8px;
+  border-color: #d7deea;
+  font-size: .875rem;
+  min-height: 38px;
+}
+#main .form-control:focus, #main .form-select:focus, #main input:focus, #main select:focus {
+  border-color: #86b7fe;
+  box-shadow: 0 0 0 .2rem rgba(13, 110, 253, .15);
+  outline: 0;
+}
+#main .form-label, #main label { font-size: .82rem; font-weight: 500; color: #334155; }
+#main form.row, #main form .row { row-gap: .6rem; }
+
+/* ---------- Buttons ---------- */
+#main .btn { border-radius: 8px; font-weight: 500; }
+#main .btn-sm { border-radius: 6px; }
+
+/* ---------- Pagination ---------- */
+#main .pagination .page-link { border-radius: 6px; margin: 0 2px; border-color: var(--h-border); }
+
+/* ---------- Muted text readable ---------- */
+#main .text-muted { color: var(--h-muted) !important; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 767.98px) {
+  #main > :not(#header):not(script):not(style):not(.modal):not(.toast-container):not(.position-fixed) { margin: 12px 10px !important; }
+  #main > :not(#header):not(.dashboard):not(.card):not(script):not(style):not(.modal):not(.toast-container):not(.position-fixed) { padding: 14px 12px !important; }
+}
+
+/* ---------- Long text in table cells: 3 lines, full text on hover ---------- */
+#main .cell-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-width: 220px; max-width: 460px; }

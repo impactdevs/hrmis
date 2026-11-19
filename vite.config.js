@@ -10,7 +10,6 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/custom-dashboard.js',
                 'resources/js/custom-js.js',
-                'resources/js/dashboard-logic.js',
             ],
             refresh: true,
         }),
