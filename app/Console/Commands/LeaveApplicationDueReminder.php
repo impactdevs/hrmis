@@ -33,14 +33,22 @@ class LeaveApplicationDueReminder extends Command
 
         $this->info('Leave application due reminder command executed successfully.');
 
-        // 1. Fetch leave rosters (schedules) that are within 3 days of their due date but have no leave.
-        $dueDate = now()->addDays(3)->toDateString();
-        $leaveRosters = \App\Models\LeaveRoster::whereDate('start_date', '<=', $dueDate)
+        // 1. Fetch leave rosters (schedules) starting within the next 3 days that have no leave
+        // application yet. Without the lower bound, every past roster entry that never became a
+        // leave was reminded about again every night.
+        $leaveRosters = \App\Models\LeaveRoster::whereDate('start_date', '>=', now()->toDateString())
+            ->whereDate('start_date', '<=', now()->addDays(3)->toDateString())
             ->whereDoesntHave('leave')
+            ->with('employee')
             ->get();
 
         // 2. Send reminders to the respective users.
         foreach ($leaveRosters as $roster) {
+            // Skip rosters whose employee was deleted or deactivated.
+            if (!$roster->employee || !$roster->employee->is_active) {
+                continue;
+            }
+
             $user = User::find($roster->employee->user_id);
             if ($user && $user->email) {
                 // Log the notification for debugging purposes
